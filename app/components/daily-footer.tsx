@@ -20,7 +20,7 @@ export default function DailyFooter() {
   return (
     <footer className="daily-footer">
       <div className="footer-thought">
-        <span className="footer-label">{item.kind === "thought" ? "A thought for today" : "A question for today"}</span>
+        <span className="footer-label">A thought for today</span>
         <span className="footer-text" title={item.text}>
           “{item.text}”{item.byline ? ` — ${item.byline}` : ""}
         </span>
