@@ -97,8 +97,9 @@ function useWorkspaceState() {
     return refresh;
   }, [loadFromMongo, markUnavailable]);
 
-  const retryConnection = useCallback(() => {
-    void queueRemoteRefresh().then(() => { if (isConnectedRef.current) setSaveError(null); });
+  const retryConnection = useCallback(async () => {
+    await queueRemoteRefresh();
+    if (isConnectedRef.current) setSaveError(null);
   }, [queueRemoteRefresh]);
 
   const queueRemoteWrite = useCallback((update: WorkspaceMutation, optimistic: boolean) => {

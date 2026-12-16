@@ -10,6 +10,7 @@ import { getWorkspaceSettings } from "@/app/lib/workspace-settings";
 
 const navigation = [
   { href: "/", label: "Home" },
+  { href: "/notes", label: "Notes" },
   { href: "/creative", label: "Creative" },
   { href: "/#history", label: "History" },
 ];

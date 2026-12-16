@@ -69,11 +69,40 @@ export type CreativeIdea = {
   updatedAt: string;
 };
 
+export type NoteBase = {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  pinned: boolean;
+  archivedAt?: string;
+  deletedAt?: string;
+};
+
+export type TextNote = NoteBase & {
+  type: "text";
+  body: string;
+};
+
+export type ChecklistItem = {
+  id: string;
+  text: string;
+  completed: boolean;
+};
+
+export type ChecklistNote = NoteBase & {
+  type: "checklist";
+  items: ChecklistItem[];
+};
+
+export type Note = TextNote | ChecklistNote;
+
 export type WorkspaceData = {
   version: 1;
   tasks: Task[];
   projects: CreativeProject[];
   ideas: CreativeIdea[];
+  notes?: Note[];
   rolloverHandled: Record<string, "carried" | "kept">;
   categories?: string[];
   recurringTasks?: RecurringTask[];
@@ -90,6 +119,7 @@ export function emptyWorkspace(): WorkspaceData {
     tasks: [],
     projects: [],
     ideas: [],
+    notes: [],
     rolloverHandled: {},
     categories: [],
     recurringTasks: [],
@@ -192,6 +222,21 @@ function isIdea(value: unknown): value is CreativeIdea {
   );
 }
 
+function isNoteBase(value: Record<string, unknown>) {
+  return typeof value.id === "string" && typeof value.title === "string" &&
+    typeof value.createdAt === "string" && typeof value.updatedAt === "string" &&
+    typeof value.pinned === "boolean" &&
+    (value.archivedAt === undefined || typeof value.archivedAt === "string") &&
+    (value.deletedAt === undefined || typeof value.deletedAt === "string");
+}
+
+function isNote(value: unknown): value is Note {
+  if (!isRecord(value) || !isNoteBase(value)) return false;
+  if (value.type === "text") return typeof value.body === "string";
+  return value.type === "checklist" && Array.isArray(value.items) && value.items.every((item) =>
+    isRecord(item) && typeof item.id === "string" && typeof item.text === "string" && typeof item.completed === "boolean");
+}
+
 function isDateKey(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T12:00:00Z`);
@@ -231,6 +276,8 @@ export function isWorkspaceData(value: unknown): value is WorkspaceData {
     Array.isArray(value.tasks) && value.tasks.every(isTask) &&
     Array.isArray(value.projects) && value.projects.every(isProject) &&
     Array.isArray(value.ideas) && value.ideas.every(isIdea) &&
+    (value.notes === undefined || (Array.isArray(value.notes) && value.notes.every(isNote) &&
+      new Set(value.notes.map((note) => (note as Note).id)).size === value.notes.length)) &&
     isRecord(value.rolloverHandled) &&
     Object.values(value.rolloverHandled).every((entry) => entry === "carried" || entry === "kept") &&
     (value.recurringTasks === undefined || (Array.isArray(value.recurringTasks) && value.recurringTasks.every(isRecurringTask) &&
@@ -245,7 +292,7 @@ export function isWorkspaceData(value: unknown): value is WorkspaceData {
 }
 
 export function hasWorkspaceEntries(data: WorkspaceData) {
-  return data.tasks.length > 0 || data.projects.length > 0 || data.ideas.length > 0 || Boolean(data.categories?.length) || Boolean(data.recurringTasks?.length) || data.categoryCatalog !== undefined || data.settings !== undefined || Object.keys(data.rolloverHandled).length > 0;
+  return data.tasks.length > 0 || data.projects.length > 0 || data.ideas.length > 0 || Boolean(data.notes?.length) || Boolean(data.categories?.length) || Boolean(data.recurringTasks?.length) || data.categoryCatalog !== undefined || data.settings !== undefined || Object.keys(data.rolloverHandled).length > 0;
 }
 
 export type LegacyWorkspace = {

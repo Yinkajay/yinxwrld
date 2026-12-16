@@ -118,6 +118,7 @@ export function mergeWorkspaces(remote: WorkspaceData, legacy: WorkspaceData): W
     tasks: mergeById(remote.tasks, legacy.tasks).map(clean),
     projects: mergeById(remote.projects, legacy.projects).map(clean),
     ideas: mergeById(remote.ideas, legacy.ideas),
+    notes: mergeById(remote.notes ?? [], legacy.notes ?? []),
     rolloverHandled: { ...remote.rolloverHandled, ...legacy.rolloverHandled },
     categories: mergeCategoryLists(remote.categories, legacy.categories),
     recurringTasks: mergeById(remote.recurringTasks ?? [], legacy.recurringTasks ?? []).map(clean),
