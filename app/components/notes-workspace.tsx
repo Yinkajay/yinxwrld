@@ -237,7 +237,7 @@ export default function NotesWorkspace() {
   const [composerType, setComposerType] = useState<"text" | "checklist">("text");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(() => [{ id: createId(), text: "", completed: false }]);
+  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [createError, setCreateError] = useState("");
   const [creating, setCreating] = useState(false);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
@@ -274,6 +274,11 @@ export default function NotesWorkspace() {
     setBody("");
     setChecklistItems([{ id: createId(), text: "", completed: false }]);
     setCreateError("");
+  }
+
+  function openComposer() {
+    setChecklistItems([{ id: createId(), text: "", completed: false }]);
+    setComposerOpen(true);
   }
 
   async function createNote(event: FormEvent<HTMLFormElement>) {
@@ -324,7 +329,7 @@ export default function NotesWorkspace() {
       <section className="notes-workspace" aria-label="Notes workspace">
         <form className={`note-quick-add${composerOpen ? " is-open" : ""}`} data-submit-sound="add" onSubmit={createNote}>
           {!composerOpen ? (
-            <button className="note-quick-start" type="button" disabled={!isLoaded || !isConnected} onClick={() => setComposerOpen(true)}>
+            <button className="note-quick-start" type="button" disabled={!isLoaded || !isConnected} onClick={openComposer}>
               <span>Take a note…</span><span aria-hidden="true">＋</span>
             </button>
           ) : <>
